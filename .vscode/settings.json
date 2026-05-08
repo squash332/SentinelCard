@@ -1,0 +1,6 @@
+{
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "typescript.nodePath": "/home/spy/.nvm/versions/node/v20.20.2/bin/node",
+  "java.project.sourcePaths": [],
+  "java.import.exclusions": ["**/node_modules/**", "**/android/**", "**/ios/**"]
+}

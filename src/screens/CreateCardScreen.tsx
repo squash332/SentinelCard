@@ -1,114 +1,58 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { shared, createCardStyles as s } from '../styles';
+import { CreateCardProps } from '../types';
+import { redeemCode } from '../services/api';
 
-function generateUID(): string {
-    return Array.from({ length: 4 }, () =>
-        Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase()
-    ).join(':');
-}
+export default function CreateCardScreen({ onCardCreated }: CreateCardProps) {
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(false);
 
-type Props = {
-    onCardCreated: (uid: string, description: string) => void;
-};
+  const handleSubmit = async () => {
+    const trimmed = code.trim().toUpperCase();
+    if (!trimmed) {
+      Alert.alert('Required', 'Please enter the code from your email.');
+      return;
+    }
 
-export default function CreateCardScreen({ onCardCreated }: Props) {
-    const [uid] = useState(generateUID());
-    const [description, setDescription] = useState('');
+    setLoading(true);
+    try {
+      const result = await redeemCode(trimmed);
+      onCardCreated(result.card_uid, '');
+    } catch (e: any) {
+      if (e.message === 'not_found') {
+        Alert.alert('Invalid Code', 'This code was not found. Check your email and try again.');
+      } else if (e.message === 'used_or_expired') {
+        Alert.alert('Code Expired', 'This code has already been used or has expired. Contact your admin.');
+      } else {
+        Alert.alert('Error', 'Could not reach the server. Check your connection.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const handleSubmit = () => {
-        if (!description.trim()) {
-            Alert.alert('Required', 'Please enter a description for this card.');
-            return;
+  return (
+    <View style={shared.container}>
+      <Text style={[shared.title, { marginBottom: 8 }]}>SentinelCard</Text>
+      <Text style={s.subtitle}>Enter your one time code</Text>
+
+      <TextInput
+        style={s.input}
+        placeholder="e.g. XK9-2M4"
+        placeholderTextColor="#999"
+        value={code}
+        onChangeText={setCode}
+        autoCapitalize="characters"
+        autoCorrect={false}
+      />
+
+      <TouchableOpacity style={shared.button} onPress={handleSubmit} disabled={loading}>
+        {loading
+          ? <ActivityIndicator color="#fff" />
+          : <Text style={shared.buttonText}>Activate Card</Text>
         }
-        onCardCreated(uid, description.trim());
-    };
-
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>SentinelCard</Text>
-            <Text style={styles.subtitle}>Register your phone as an access card</Text>
-
-            <View style={styles.uidBox}>
-                <Text style={styles.uidLabel}>Your UID</Text>
-                <Text style={styles.uid}>{uid}</Text>
-            </View>
-
-            <TextInput
-                style={styles.input}
-                placeholder="Description (e.g. Filip's phone)"
-                placeholderTextColor="#999"
-                value={description}
-                onChangeText={setDescription}
-                maxLength={64}
-            />
-
-            <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-                <Text style={styles.buttonText}>Get Card</Text>
-            </TouchableOpacity>
-        </View>
-    );
+      </TouchableOpacity>
+    </View>
+  );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#ffffff',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 32,
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: '700',
-        marginBottom: 8,
-    },
-    subtitle: {
-        fontSize: 14,
-        color: '#666',
-        marginBottom: 48,
-        textAlign: 'center',
-    },
-    uidBox: {
-        backgroundColor: '#f4f4f4',
-        borderRadius: 12,
-        padding: 20,
-        alignItems: 'center',
-        width: '100%',
-        marginBottom: 24,
-    },
-    uidLabel: {
-        fontSize: 12,
-        color: '#999',
-        marginBottom: 6,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    uid: {
-        fontSize: 22,
-        fontWeight: '600',
-        letterSpacing: 2,
-        fontFamily: 'monospace',
-    },
-    input: {
-        width: '100%',
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 10,
-        padding: 14,
-        fontSize: 16,
-        marginBottom: 24,
-        color: '#000',
-    },
-    button: {
-        backgroundColor: '#000',
-        borderRadius: 10,
-        paddingVertical: 16,
-        width: '100%',
-        alignItems: 'center',
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: '600',
-    },
-});

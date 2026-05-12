@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import CreateCardScreen from './src/screens/CreateCardScreen';
 import HomeScreen from './src/screens/HomeScreen';
-
-type Card = {
-  uid: string;
-  description: string;
-};
+import { Card } from './src/types';
 
 export default function App() {
   const [card, setCard] = useState<Card | null>(null);

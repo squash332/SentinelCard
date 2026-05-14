@@ -76,11 +76,6 @@ export const homeStyles = StyleSheet.create({
     width: '100%',
     marginBottom: 32,
   },
-  cardUid: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 16,
-  },
   divider: {
     height: 1,
     backgroundColor: '#e0e0e0',
@@ -90,41 +85,10 @@ export const homeStyles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalBox: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 40,
-    alignItems: 'center',
-    width: '80%',
-  },
-  spinner: {
-    marginBottom: 20,
-  },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  modalUid: {
-    fontSize: 14,
+  hint: {
+    fontSize: 13,
     color: '#999',
-    marginBottom: 32,
-  },
-  stopButton: {
-    borderWidth: 1,
-    borderColor: '#000',
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-  },
-  stopButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
+    textAlign: 'center',
+    marginTop: 16,
   },
 });

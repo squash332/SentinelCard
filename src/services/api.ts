@@ -8,6 +8,16 @@ const headers = {
   'X-API-Key': API_KEY,
 };
 
+export const verifyCard = async (uid: string): Promise<boolean> => {
+  try {
+    const res = await fetch(`${BASE_URL}/tag/${uid}`, { headers });
+    const data = await res.json();
+    return data.status === 'ok';
+  } catch {
+    return true; // network error — don't clear the card, assume still valid
+  }
+};
+
 export const redeemCode = async (code: string): Promise<RedeemResponse> => {
   const res = await fetch(`${BASE_URL}/tag/redeem`, {
     method: 'POST',
